@@ -291,6 +291,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ── Hobbies ──────────────────────────────────────────── */}
+      <section>
+        <SectionLabel>Beyond the keyboard</SectionLabel>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { icon: "🏹", label: "Bow making",    desc: "Traditional longbows and recurves, hand-shaped from stave to string." },
+            { icon: "📷", label: "Photography",   desc: "Landscapes, wildlife, and whatever catches the light on the trail." },
+            { icon: "🎒", label: "Backpacking",   desc: "Multi-day trips into the backcountry — the further in, the better." },
+            { icon: "🛶", label: "Canoeing",      desc: "Flatwater and moving water, solo and tandem." },
+            { icon: "🎯", label: "Shooting",      desc: "Precision rifle and handgun, plus reloading my own ammunition." },
+            { icon: "🪵", label: "Woodworking",   desc: "Hand tools, power tools, and figuring out what the wood wants to be." },
+            { icon: "🎸", label: "Bass guitar",   desc: "Currently through a Yamaha in a finish that inspired this site." },
+            { icon: "🎮", label: "Video games",   desc: "Strategy, RPGs, and the occasional time-sink that justifies a good headset." },
+          ].map(({ icon, label, desc }) => (
+            <div
+              key={label}
+              className="group flex flex-col gap-2 p-4 rounded-lg border border-border bg-surface hover:border-brand-dim hover:bg-surface-2 transition-all"
+            >
+              <span className="text-2xl">{icon}</span>
+              <span className="text-xs font-semibold text-text group-hover:text-brand-light transition-colors">
+                {label}
+              </span>
+              <p className="text-xs text-muted leading-relaxed hidden sm:block">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* ── Contact ──────────────────────────────────────────── */}
       <section className="border border-brand-dim rounded-xl bg-surface p-8">
         <SectionLabel>Get in touch</SectionLabel>
