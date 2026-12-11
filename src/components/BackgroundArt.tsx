@@ -143,17 +143,7 @@ export default function BackgroundArt() {
             </g>
           ))}
 
-          {/* Canoe (1-unit dots, top-left origin) */}
-          <g id="canoe">
-            {CANOE_PX.map(([c, r], i) => (
-              <circle key={i}
-                cx={c + 0.5} cy={r + 0.5}
-                r={dotR(c, r)}
-              />
-            ))}
-          </g>
-
-          {/* Stipple dot pattern — granite / rocky shore texture */}
+            {/* Stipple dot pattern — granite / rocky shore texture */}
           <pattern id="stipple" x="0" y="0" width="9" height="9" patternUnits="userSpaceOnUse">
             <circle cx="1.5" cy="1.5" r="0.7" fill="#2a6b4a" />
             <circle cx="6"   cy="4.5" r="0.5" fill="#2a6b4a" />
@@ -262,14 +252,6 @@ export default function BackgroundArt() {
             />
           );
         })}
-
-        {/* Canoe — pixel art, floating at water surface */}
-        <use
-          href="#canoe"
-          fill="#2a6b4a"
-          opacity="0.55"
-          transform={`translate(652,${BASE_Y - 6 * 4}) scale(4)`}
-        />
 
         {/* Stipple texture — granite shore, left and right margins */}
         <rect x="0"    y={BASE_Y - 25} width="145" height="260" fill="url(#stipple)" opacity="0.2" />
