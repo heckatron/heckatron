@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Nav from "@/components/Nav";
+import BackgroundArt from "@/components/BackgroundArt";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,9 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-text">
+        <BackgroundArt />
         <Nav />
-        <main className="flex-1">{children}</main>
-        <footer className="border-t border-border py-6 px-6 text-center text-xs text-muted font-mono">
+        <main className="flex-1 relative z-10">{children}</main>
+        <footer className="relative z-10 border-t border-border py-6 px-6 text-center text-xs text-muted font-mono">
           <span className="text-brand">heckatron.com</span> — built with Next.js · Prisma · Railway
         </footer>
       </body>
