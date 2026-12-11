@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Blog — heckatron",
-  description: "Writing by heckatron on software, systems, and things that interest me.",
+  title: "Blog — Taylor Heck",
+  description: "Writing by Taylor Heck on embedded systems, software engineering, and things worth documenting.",
 };
 
 type Post = {
@@ -20,8 +20,8 @@ const posts: Post[] = [
     slug: "hello-world",
     title: "Hello, world",
     date: "2026-12-10",
-    excerpt: "First post. Setting up the site, the stack, and what I plan to write about.",
-    tags: ["meta", "next.js", "railway"],
+    excerpt: "Most of my career has lived in the parts of software that don't have a UI. Seventeen years of firmware, avionics, and medical devices — and now a personal site.",
+    tags: ["meta", "embedded", "web"],
   },
 ];
 

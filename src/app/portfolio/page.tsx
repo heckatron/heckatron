@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Portfolio — heckatron",
-  description: "Projects and work by heckatron.",
+  title: "Portfolio — Taylor Heck",
+  description: "Projects and work by Taylor Heck.",
 };
 
 type Project = {
@@ -16,16 +16,24 @@ type Project = {
 
 const projects: Project[] = [
   {
+    title: "Backburner Labs",
+    desc: "Engineering services firm I founded in 2021. We help companies design and build complex software systems across embedded, IoT, and web domains.",
+    tags: ["Company", "Embedded Systems", "IoT", "Engineering Services"],
+    href: "https://backburnerlabs.io",
+    status: "live",
+  },
+  {
     title: "heckatron.com",
-    desc: "Personal site built with Next.js 16, Prisma 8, and PostgreSQL. Deployed on Railway with a custom domain.",
+    desc: "This site — personal profile, portfolio, and blog. Built with Next.js 16, Prisma 8, and PostgreSQL. Deployed on Railway.",
     tags: ["Next.js", "Prisma", "PostgreSQL", "Railway", "TypeScript"],
     href: "https://github.com/heckatron/heckatron",
     status: "live",
   },
   {
-    title: "More projects coming",
-    desc: "This section grows over time. Each entry here is something I actually shipped or am actively working on.",
+    title: "More coming soon",
+    desc: "Open-source work and project write-ups are on the way. Watch the GitHub or check back here.",
     tags: [],
+    href: "https://github.com/heckatron",
     status: "wip",
   },
 ];
@@ -39,18 +47,16 @@ const statusStyles: Record<Project["status"], string> = {
 export default function PortfolioPage() {
   return (
     <div className="max-w-4xl mx-auto px-6 py-16">
-
-      {/* Header */}
       <div className="mb-14">
         <p className="text-xs font-mono uppercase tracking-widest text-brand mb-3">Portfolio</p>
         <h1 className="text-4xl font-bold tracking-tight mb-4">Things I've built</h1>
         <p className="text-muted max-w-lg leading-relaxed text-sm">
-          A selection of projects — personal, professional, and open-source.
-          Source code linked where available.
+          Seventeen years of work spans safety-critical aerospace firmware,
+          medical device software, IoT platforms, and web applications. A
+          selection is below.
         </p>
       </div>
 
-      {/* Grid */}
       <div className="grid sm:grid-cols-2 gap-5">
         {projects.map((p) => (
           <div
@@ -85,14 +91,13 @@ export default function PortfolioPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-mono text-brand hover:text-brand-light transition-colors"
               >
-                View source →
+                {p.href.includes("github") ? "View source →" : "Visit →"}
               </a>
             )}
           </div>
         ))}
       </div>
 
-      {/* Back link */}
       <div className="mt-12">
         <Link href="/" className="text-sm text-muted hover:text-brand-light font-mono transition-colors">
           ← Back home

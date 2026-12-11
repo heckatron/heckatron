@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "heckatron",
-  description: "Profile, portfolio, and blog.",
+  title: "Taylor Heck",
+  description: "Software engineer. President at Backburner Labs. Embedded systems, IoT, and web.",
   metadataBase: new URL("https://heckatron.com"),
   openGraph: {
     siteName: "heckatron",
