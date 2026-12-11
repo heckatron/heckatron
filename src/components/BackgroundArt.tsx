@@ -1,6 +1,9 @@
 // Background art component — North Shore MN / BWCA / Superior Hiking Trail
 // Art styles: pixel art (trees, canoe), dot art (stars), pen & ink (topo, cliffs)
 
+// ── Dot radius helper — varies 0.30–0.42 by position for organic feel ──
+const dotR = (c: number, r: number) => 0.30 + ((c * 3 + r * 5) % 5) * 0.03;
+
 // ── Tree pixel shapes (row 0 = top; rendered bottom-aligned via transform) ──
 
 // 7 wide × 13 tall
@@ -128,19 +131,25 @@ export default function BackgroundArt() {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Reusable tree shapes (1-unit pixels, bottom edge at y=0) */}
+          {/* Reusable tree shapes (1-unit dots, bottom edge at y=0) */}
           {(["tall", "med", "short"] as TType[]).map((id) => (
             <g key={id} id={`t${id}`}>
               {SH[id].map(([c, r], i) => (
-                <rect key={i} x={c} y={r - NR[id]} width={1} height={1} />
+                <circle key={i}
+                  cx={c + 0.5} cy={r - NR[id] + 0.5}
+                  r={dotR(c, r)}
+                />
               ))}
             </g>
           ))}
 
-          {/* Canoe (1-unit pixels, top-left origin) */}
+          {/* Canoe (1-unit dots, top-left origin) */}
           <g id="canoe">
             {CANOE_PX.map(([c, r], i) => (
-              <rect key={i} x={c} y={r} width={1} height={1} />
+              <circle key={i}
+                cx={c + 0.5} cy={r + 0.5}
+                r={dotR(c, r)}
+              />
             ))}
           </g>
 
