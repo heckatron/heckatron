@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
-/* ─── Guitar-inspired design tokens ──────────────────────────────
-   Pulled from the Yamaha bass finish:
-   near-black teal → deep forest green → blue-green shimmer
+/* ─── Design tokens — Adobe color palette
+   #004D47  deep dark teal (primary)
+   #4D3E00  olive brown (tree bark / accent)
+   #4D0043  deep purple (night sky)
+   #36A299  bright teal (hover / accent)
+   #CCB966  warm gold (stars / chrome)
    ──────────────────────────────────────────────────────────────── */
 :root {
-  --bg:          #070c09;
-  --surface:     #0e1a14;
-  --surface-2:   #152218;
-  --surface-3:   #1c2e22;
-  --brand:       #2a6b4a;
-  --brand-light: #3d9068;
-  --brand-dim:   #1a4030;
-  --chrome:      #8ab5c2;
-  --text:        #ddeee5;
-  --text-muted:  #5a8a72;
-  --border:      #1e3528;
-  --border-2:    #2a4838;
+  --bg:          #010e0d;   /* near-black */
+  --surface:     #001f1b;   /* dark teal surface */
+  --surface-2:   #002e28;   /* hover tint */
+  --surface-3:   #003d35;   /* raised surface */
+  --brand:       #004D47;   /* primary deep teal */
+  --brand-light: #36A299;   /* bright teal — hover / active */
+  --brand-dim:   #002820;   /* very dark teal — subtle bg */
+  --chrome:      #CCB966;   /* warm gold — icons / accents */
+  --text:        #ddeee5;   /* primary text */
+  --text-muted:  #1a7068;   /* muted teal text */
+  --border:      #002820;   /* dark teal border */
+  --border-2:    #004D47;   /* medium teal border */
 }
 
 @theme inline {
@@ -47,7 +50,7 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-/* Subtle noise/grain overlay — references the wood-grain texture */
+/* Subtle grain overlay */
 body::before {
   content: "";
   position: fixed;

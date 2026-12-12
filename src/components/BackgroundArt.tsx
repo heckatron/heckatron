@@ -1,120 +1,134 @@
-// Background art component — North Shore MN / BWCA / Superior Hiking Trail
-// Art styles: pixel art (trees, canoe), dot art (stars), pen & ink (topo, cliffs)
+// Background art — BWCA night scene
+// Viewpoint: standing at the lake shore, looking out over still water
+// Pine trees (dot art) frame left and right; stars and Big Dipper above;
+// lake reflects the night sky below.
 
-// ── Dot radius helper — varies 0.30–0.42 by position for organic feel ──
-const dotR = (c: number, r: number) => 0.30 + ((c * 3 + r * 5) % 5) * 0.03;
+// W × H viewport
+const W = 1200, H = 700;
+// Shoreline y — sky above, lake below
+const SHORE = 430;
 
-// ── Tree pixel shapes (row 0 = top; rendered bottom-aligned via transform) ──
+// ── Deterministic pseudo-random in [0,1) based on (x, y, seed) ────────────
+function prng(x: number, y: number, s: number = 0): number {
+  const v = Math.sin(x * 12.9898 + y * 78.233 + s * 43.21) * 43758.5453;
+  return v - Math.floor(v);
+}
 
-// 7 wide × 13 tall
-const TALL: [number, number][] = [
-  [3,0],
-  [2,1],[3,1],[4,1],
-  [1,2],[2,2],[3,2],[4,2],[5,2],
-  [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],
-  [1,4],[2,4],[3,4],[4,4],[5,4],
-  [0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],
-  [1,6],[2,6],[3,6],[4,6],[5,6],
-  [0,7],[1,7],[2,7],[3,7],[4,7],[5,7],[6,7],
-  [2,8],[3,8],[4,8],
-  [2,9],[3,9],[4,9],
-  [2,10],[3,10],[4,10],
-  [3,11],[3,12],
+// ── Dot-art pine tree ──────────────────────────────────────────────────────
+// cx    = centre x
+// by    = base y (shoreline)
+// h     = height (extends upward)
+// bw    = base width
+// color = fill color
+// seed  = seed for dot variation
+function buildTree(
+  cx: number, by: number, h: number, bw: number,
+  color: string, seed: number
+): { x: number; y: number; r: number; o: number }[] {
+  const dots: { x: number; y: number; r: number; o: number }[] = [];
+  const sp = 5; // dot grid spacing (px)
+
+  const rows = Math.ceil(h / sp);
+  for (let row = 0; row <= rows; row++) {
+    const py = by - row * sp;
+    const frac = (row * sp) / h;
+    if (frac > 1) break;
+
+    // Triangular silhouette with slight periodic bough tiers
+    const tierBulge = Math.max(0, Math.sin(frac * Math.PI * 7) * 0.08);
+    const halfW = (bw / 2) * (1 - frac) * (1 + tierBulge);
+    if (halfW < 0.5) continue;
+
+    const cols = Math.ceil((halfW * 2) / sp);
+    for (let col = 0; col <= cols; col++) {
+      const px = cx - halfW + col * sp;
+      if (px < cx - halfW - 1 || px > cx + halfW + 1) continue;
+
+      const rng = prng(px, py, seed);
+      dots.push({
+        x: Math.round(px * 10) / 10,
+        y: Math.round(py * 10) / 10,
+        r: 0.75 + rng * 1.0,
+        o: 0.52 + rng * 0.4,
+      });
+    }
+  }
+  return dots;
+}
+
+// ── Tree placements [cx, h, bw, seed] ─────────────────────────────────────
+// Left cluster: tallest on left, shorter toward center
+const LEFT_TREES: [number, number, number, number][] = [
+  [  8, 370, 118, 1],
+  [ 68, 320, 100, 2],
+  [128, 278,  85, 3],
+  [182, 240,  72, 4],
+  [232, 205,  60, 5],
+  [275, 173,  50, 6],
 ];
 
-// 5 wide × 10 tall
-const MED: [number, number][] = [
-  [2,0],
-  [1,1],[2,1],[3,1],
-  [0,2],[1,2],[2,2],[3,2],[4,2],
-  [1,3],[2,3],[3,3],
-  [0,4],[1,4],[2,4],[3,4],[4,4],
-  [1,5],[2,5],[3,5],
-  [1,6],[2,6],[3,6],
-  [2,7],[2,8],[2,9],
+// Right cluster: mirrored
+const RIGHT_TREES: [number, number, number, number][] = [
+  [1192, 358, 115, 7],
+  [1132, 308,  97, 8],
+  [1072, 265,  83, 9],
+  [1017, 228,  70,10],
+  [ 967, 194,  58,11],
+  [ 924, 162,  48,12],
 ];
 
-// 7 wide × 8 tall
-const SHORT: [number, number][] = [
-  [3,0],
-  [2,1],[3,1],[4,1],
-  [1,2],[2,2],[3,2],[4,2],[5,2],
-  [0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],
-  [1,4],[2,4],[3,4],[4,4],[5,4],
-  [0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],
-  [3,6],[3,7],
+const ALL_TREES = [...LEFT_TREES, ...RIGHT_TREES];
+
+// Pre-build all tree dots at module level (runs once, never re-randomised)
+const TREE_COLOR = "#0b1a0b";
+const TREE_DOTS = ALL_TREES.map(([cx, h, bw, seed]) =>
+  buildTree(cx, SHORE, h, bw, TREE_COLOR, seed)
+);
+
+// ── Stars [xPct, yPct, r, opacity] — gold tones ───────────────────────────
+const STARS: [number, number, number, number][] = [
+  // Bright anchor stars
+  [50.0,  5.0, 2.4, 0.9], [72.0,  3.5, 2.0, 0.85], [28.0,  6.0, 1.9, 0.8],
+  [61.5,  8.5, 1.7, 0.75],[38.0,  2.5, 2.1, 0.88],  [84.0,  7.0, 1.8, 0.78],
+  // Mid-range
+  [5.5,  4.2, 1.4, 0.65], [15.0,  2.8, 1.5, 0.7],   [23.0,  9.5, 1.3, 0.6],
+  [33.0,  5.5, 1.6, 0.68],[45.0, 11.0, 1.2, 0.58],  [55.0,  2.0, 1.4, 0.65],
+  [67.0, 10.5, 1.3, 0.62],[78.0,  4.8, 1.5, 0.7],   [88.0,  2.2, 1.6, 0.72],
+  [94.0,  8.0, 1.2, 0.58],[7.0,  13.5, 1.0, 0.52],  [18.0, 15.0, 1.3, 0.6],
+  [29.0, 18.0, 1.1, 0.5], [41.0, 13.0, 1.4, 0.62],  [52.0, 17.5, 0.9, 0.48],
+  [63.0, 12.5, 1.2, 0.56],[74.0, 16.0, 1.0, 0.5],   [85.0, 14.0, 1.3, 0.6],
+  [93.0, 18.5, 0.9, 0.46],[3.0,  22.0, 1.1, 0.5],   [12.0, 25.5, 1.3, 0.58],
+  [24.0, 21.0, 0.9, 0.46],[36.0, 27.0, 1.2, 0.54],  [47.0, 23.5, 1.0, 0.5],
+  [58.0, 26.0, 1.1, 0.52],[69.0, 22.5, 0.9, 0.46],  [80.0, 28.0, 1.0, 0.5],
+  [91.0, 24.0, 1.2, 0.55],[6.0,  31.0, 0.8, 0.44],  [17.0, 34.5, 1.1, 0.52],
+  [27.0, 30.0, 0.9, 0.46],[39.0, 37.0, 1.0, 0.5],   [49.0, 32.0, 0.8, 0.44],
+  [60.0, 35.5, 1.1, 0.52],[71.0, 30.5, 0.9, 0.46],  [82.0, 33.0, 1.0, 0.5],
+  [92.0, 38.0, 0.8, 0.42],[11.0, 41.0, 0.7, 0.4],   [22.0, 44.5, 0.9, 0.46],
+  [34.0, 40.0, 0.8, 0.42],[46.0, 46.0, 0.7, 0.38],  [57.0, 42.0, 0.9, 0.46],
+  [68.0, 47.5, 0.7, 0.38],[79.0, 43.0, 0.8, 0.42],  [90.0, 48.0, 0.7, 0.36],
+  // Faint scatter near treeline
+  [25.0, 52.0, 0.6, 0.32],[43.0, 55.0, 0.5, 0.28],  [62.0, 51.5, 0.6, 0.32],
+  [76.0, 56.0, 0.5, 0.26],[88.0, 53.0, 0.6, 0.3],
 ];
 
-// Canoe side-view  15 wide × 6 tall
-const CANOE_PX: [number, number][] = [
-  [6,0],[7,0],[8,0],
-  [7,1],
-  [3,2],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],
-  [2,3],[3,3],[4,3],[5,3],[6,3],[7,3],[8,3],[9,3],[10,3],[11,3],[12,3],
-  [2,4],[3,4],[4,4],[5,4],[6,4],[7,4],[8,4],[9,4],[10,4],[11,4],[12,4],
-  [3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],
-];
-
-// Row count per type (for bottom-align: y = row - numRows)
-const NR = { tall: 13, med: 10, short: 8 } as const;
-type TType = keyof typeof NR;
-const SH: Record<TType, [number,number][]> = { tall: TALL, med: MED, short: SHORT };
-
-// Treeline placements [type, leftX, pixelScale] in 1440-unit viewBox
-const TREES: [TType, number, number][] = [
-  ['tall',   0,   9],['med',   56,  7],['short', 100, 7],
-  ['tall',  138,  8],['med',  192,  7],['tall',  232, 10],
-  ['short', 308,  6],['med',  342,  8],['tall',  390,  9],
-  ['short', 462,  7],['med',  500,  7],['tall',  548, 10],
-  ['short', 626,  6],['med',  660,  7],['tall',  708,  9],
-  ['med',   768,  8],['tall', 816, 10],['short', 892,  7],
-  ['med',   928,  7],['tall', 975,  9],['short',1046,  6],
-  ['med',  1078,  8],['tall',1128,  8],['short',1198,  7],
-  ['med',  1232,  7],['tall',1280,  9],['short',1352,  6],
-  ['med',  1385,  7],
-];
-
-const BASE_Y = 590; // treeline bottom in 900-unit viewport height
-const W = 1440, H = 900;
-
-// Stars [xPct, yPct, r]
-const STARS: [number, number, number][] = [
-  [3.2,2.1,1.5],[8.7,5.4,1.0],[15.3,1.8,2.0],[22.1,7.2,0.8],[28.6,3.5,1.2],
-  [35.9,6.8,1.8],[42.3,2.4,1.0],[48.8,8.1,1.5],[55.2,4.7,0.7],[61.7,1.3,2.2],
-  [68.4,7.9,1.0],[74.9,3.1,1.6],[81.3,6.4,0.9],[87.8,2.8,1.8],[93.5,8.5,1.1],
-  [96.7,4.2,0.7],[5.8,12.3,0.6],[11.4,15.7,1.4],[18.9,11.2,1.0],[25.4,18.6,0.8],
-  [32.7,13.9,2.0],[39.2,16.4,0.7],[45.8,10.8,1.3],[52.3,19.2,1.0],[58.9,14.6,1.7],
-  [65.4,11.3,0.9],[71.9,17.8,1.2],[78.5,12.1,0.6],[85.1,16.5,1.5],[91.6,10.4,1.0],
-  [4.3,22.1,0.8],[9.8,25.6,1.6],[16.2,28.9,0.7],[23.7,23.4,1.1],[30.1,27.8,0.9],
-  [37.6,21.3,1.8],[44.2,29.5,0.6],[50.7,24.7,1.3],[57.3,27.1,1.0],[63.8,22.6,1.5],
-  [70.4,28.3,0.8],[76.9,23.9,1.2],[83.4,26.7,0.7],[89.9,21.4,1.4],[2.1,33.2,0.9],
-  [7.6,36.8,1.1],[14.3,31.6,0.6],[20.8,38.4,1.7],[27.3,32.9,0.8],[33.9,37.5,1.0],
-  [40.4,31.3,1.4],[47.0,39.8,0.7],[53.5,33.6,1.2],[60.1,36.1,0.9],[66.6,32.7,1.6],
-  [73.2,38.9,0.8],[79.7,34.4,1.1],[86.3,37.2,0.6],[92.8,31.8,1.5],[19.4,44.1,0.8],
-  [38.6,46.7,0.6],[57.8,43.5,0.9],[76.9,47.2,0.7],[12.1,50.3,0.5],[44.8,52.8,0.6],
-  [67.3,49.1,0.7],[88.5,51.4,0.5],
-];
-
-// Big Dipper [xPct, yPct] + connecting segments
+// ── Big Dipper [xPct, yPct] — centred upper sky ───────────────────────────
 const DIPPER: [number, number][] = [
-  [8.5,7.5],[10.2,10.8],[13.1,9.6],[11.4,6.3],[14.8,4.5],[17.9,3.4],[21.5,1.8],
+  [42.5, 15.5],  // Merak  (bowl bottom-right)
+  [41.0, 10.0],  // Dubhe  (bowl top-right)
+  [36.0,  9.2],  // Megrez (bowl top-left / handle joint)
+  [37.5, 14.5],  // Phecda (bowl bottom-left)
+  [30.5,  8.0],  // Alioth (handle 1)
+  [25.5,  6.5],  // Mizar  (handle 2)
+  [21.0,  7.0],  // Alkaid (handle end)
 ];
-const DSEGS: [number, number][] = [[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]];
-
-// Topographic contour lines (topo map / pen & ink style)
-const TOPO = [
-  "M-20,440 C200,418 400,458 600,436 C800,414 1000,452 1200,440 C1320,434 1400,448 1460,440",
-  "M-20,468 C150,450 350,482 550,465 C750,448 950,478 1150,467 C1280,460 1390,473 1460,466",
-  "M-20,490 C180,474 380,502 580,490 C780,478 980,504 1180,492 C1300,486 1400,497 1460,492",
-  "M-20,508 C160,495 360,518 560,508 C760,498 960,520 1160,510 C1290,504 1400,514 1460,510",
+// Connection segments
+const DSEGS: [number, number][] = [
+  [0,1],[1,2],[2,3],[3,0], // bowl
+  [2,4],[4,5],[5,6],       // handle
 ];
 
-// Water ripple y-offsets from BASE_Y
-const RIPPLES = [0, 8, 16, 24, 32, 40, 50, 62];
-
-// Pen & ink hatch lines (pre-computed)
-const LH = Array.from({ length: 40 }, (_, i) => ({ x1: -80 + i*8, x2: i*8 - 20 }));
-const RH = Array.from({ length: 40 }, (_, i) => ({ x1: 1270 + i*8, x2: 1300 + i*8 }));
+// ── Water ripples — y offsets below SHORE ─────────────────────────────────
+const RIPPLES = [4, 14, 26, 40, 56, 76, 98, 124, 155, 192, 234];
 
 export default function BackgroundArt() {
   return (
@@ -131,151 +145,125 @@ export default function BackgroundArt() {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          {/* Reusable tree shapes (1-unit dots, bottom edge at y=0) */}
-          {(["tall", "med", "short"] as TType[]).map((id) => (
-            <g key={id} id={`t${id}`}>
-              {SH[id].map(([c, r], i) => (
-                <circle key={i}
-                  cx={c + 0.5} cy={r - NR[id] + 0.5}
-                  r={dotR(c, r)}
-                />
-              ))}
-            </g>
-          ))}
+          {/* Sky gradient: deep purple → dark teal at horizon */}
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stopColor="#18002a" />
+            <stop offset="25%"  stopColor="#4D0043" stopOpacity="0.75" />
+            <stop offset="75%"  stopColor="#001f1b" />
+            <stop offset="100%" stopColor="#001410" />
+          </linearGradient>
 
-            {/* Stipple dot pattern — granite / rocky shore texture */}
-          <pattern id="stipple" x="0" y="0" width="9" height="9" patternUnits="userSpaceOnUse">
-            <circle cx="1.5" cy="1.5" r="0.7" fill="#2a6b4a" />
-            <circle cx="6"   cy="4.5" r="0.5" fill="#2a6b4a" />
-            <circle cx="3"   cy="7.5" r="0.6" fill="#2a6b4a" />
-          </pattern>
+          {/* Lake gradient: dark at horizon, deeper below */}
+          <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%"   stopColor="#001812" />
+            <stop offset="100%" stopColor="#000a08" />
+          </linearGradient>
 
-          {/* Clip paths for cliff face hatching */}
-          <clipPath id="cL">
-            <path d="M-10,920 L-10,640 L60,622 L90,600 L130,615 L165,920 Z" />
-          </clipPath>
-          <clipPath id="cR">
-            <path d="M1450,920 L1450,648 L1375,630 L1348,608 L1308,622 L1275,920 Z" />
-          </clipPath>
-
-          {/* Clip reflection to water surface band */}
-          <clipPath id="ref">
-            <rect x="0" y={BASE_Y} width={W} height="88" />
-          </clipPath>
-
-          {/* Sky radial glow */}
-          <radialGradient id="sky" cx={W / 2} cy="0" r="950" gradientUnits="userSpaceOnUse">
-            <stop offset="0%"   stopColor="#122018" stopOpacity="0.5" />
-            <stop offset="100%" stopColor="#070c09" stopOpacity="0" />
+          {/* Faint horizon glow */}
+          <radialGradient id="horizGlow" cx="50%" cy="100%" r="60%" gradientUnits="objectBoundingBox">
+            <stop offset="0%"   stopColor="#004D47" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#004D47" stopOpacity="0" />
           </radialGradient>
 
-          {/* Lake water gradient */}
-          <linearGradient id="watergrad" x1="0" y1={BASE_Y} x2="0" y2={BASE_Y + 130}
-            gradientUnits="userSpaceOnUse">
-            <stop offset="0%"   stopColor="#0a1f28" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#070c09" stopOpacity="0" />
-          </linearGradient>
+          {/* Moon glow (top-right sky) */}
+          <radialGradient id="moon" cx="82%" cy="12%" r="18%" gradientUnits="objectBoundingBox">
+            <stop offset="0%"   stopColor="#CCB966" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#CCB966" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Clip lake reflection to water zone */}
+          <clipPath id="lakeClip">
+            <rect x="0" y={SHORE} width={W} height={H - SHORE} />
+          </clipPath>
         </defs>
 
-        {/* Sky glow (radial gradient wash) */}
-        <rect x="0" y="0" width={W} height={BASE_Y + 60} fill="url(#sky)" />
+        {/* ── Sky ─────────────────────────────────────────────────── */}
+        <rect x="0" y="0" width={W} height={SHORE} fill="url(#sky)" />
 
-        {/* Stars — dot art */}
-        <g fill="#8ab5c2">
-          {STARS.map(([xp, yp, r], i) => (
-            <circle key={i}
+        {/* Moon glow wash */}
+        <rect x="0" y="0" width={W} height={SHORE} fill="url(#moon)" />
+
+        {/* ── Stars ───────────────────────────────────────────────── */}
+        <g fill="#CCB966">
+          {STARS.map(([xp, yp, r, o], i) => (
+            <circle
+              key={i}
               cx={xp * W / 100}
-              cy={yp * H / 100}
+              cy={yp * SHORE / 100}
               r={r}
-              opacity={0.25 + r * 0.15}
+              opacity={o}
             />
           ))}
         </g>
 
-        {/* Big Dipper — dot + pen-ink dashed segments */}
+        {/* ── Big Dipper ──────────────────────────────────────────── */}
         <g>
+          {/* Connecting lines — dashed, faint gold */}
           {DSEGS.map(([a, b], i) => (
             <line key={i}
-              x1={DIPPER[a][0] * W / 100} y1={DIPPER[a][1] * H / 100}
-              x2={DIPPER[b][0] * W / 100} y2={DIPPER[b][1] * H / 100}
-              stroke="#8ab5c2" strokeWidth="0.5" strokeDasharray="3 3" opacity="0.3"
+              x1={DIPPER[a][0] * W / 100} y1={DIPPER[a][1] * SHORE / 100}
+              x2={DIPPER[b][0] * W / 100} y2={DIPPER[b][1] * SHORE / 100}
+              stroke="#CCB966" strokeWidth="0.6" strokeDasharray="3 4" opacity="0.28"
             />
           ))}
+          {/* Star dots */}
           {DIPPER.map(([x, y], i) => (
             <circle key={i}
-              cx={x * W / 100} cy={y * H / 100}
-              r={i === 0 || i === 6 ? 2.8 : 1.8}
-              fill="#c0d8e8" opacity="0.65"
+              cx={x * W / 100} cy={y * SHORE / 100}
+              r={i === 1 || i === 6 ? 2.8 : 2.0}
+              fill="#CCB966"
+              opacity={i === 1 || i === 6 ? 0.92 : 0.78}
             />
           ))}
         </g>
 
-        {/* Topographic contour lines — pen & ink style */}
-        <g fill="none" stroke="#2a6b4a" strokeWidth="0.9" opacity="0.12">
-          {TOPO.map((d, i) => <path key={i} d={d} />)}
+        {/* ── Lake ────────────────────────────────────────────────── */}
+        <rect x="0" y={SHORE} width={W} height={H - SHORE} fill="url(#lake)" />
+
+        {/* Horizon glow band */}
+        <rect x="0" y={SHORE - 60} width={W} height={120} fill="url(#horizGlow)" />
+        {/* Horizon line */}
+        <line x1="0" y1={SHORE} x2={W} y2={SHORE}
+          stroke="#36A299" strokeWidth="0.5" opacity="0.18" />
+
+        {/* ── Star reflections in lake ─────────────────────────────── */}
+        <g fill="#CCB966" clipPath="url(#lakeClip)">
+          {STARS.slice(0, 20).map(([xp, yp, r, o], i) => {
+            const starY = yp * SHORE / 100;
+            const reflY = SHORE + (SHORE - starY) * 0.22; // compressed reflection
+            return (
+              <ellipse key={i}
+                cx={xp * W / 100} cy={reflY}
+                rx={r * 0.8} ry={r * 1.4}
+                opacity={o * 0.18}
+              />
+            );
+          })}
         </g>
 
-        {/* Lake Superior water tint */}
-        <rect x="0" y={BASE_Y} width={W} height="140" fill="url(#watergrad)" />
-
-        {/* Treeline — pixel art spruces */}
-        <g fill="#0d1f14" opacity="0.92">
-          {TREES.map(([type, bx, ps], i) => (
-            <use key={i}
-              href={`#t${type}`}
-              transform={`translate(${bx},${BASE_Y}) scale(${ps})`}
-            />
-          ))}
-        </g>
-
-        {/* Treeline water reflection (flipped, faded, clipped) */}
-        <g fill="#0d2018" opacity="0.22"
-          clipPath="url(#ref)"
-          transform={`translate(0,${2 * BASE_Y}) scale(1,-1)`}
-        >
-          {TREES.map(([type, bx, ps], i) => (
-            <use key={i}
-              href={`#t${type}`}
-              transform={`translate(${bx},${BASE_Y}) scale(${ps})`}
-            />
-          ))}
-        </g>
-
-        {/* Water ripples — pen & ink horizontal strokes */}
+        {/* ── Water ripples ────────────────────────────────────────── */}
         {RIPPLES.map((off, i) => {
-          const y = BASE_Y + off;
+          const y = SHORE + off;
+          const amp = 1.5 + i * 0.3;
+          const op = Math.max(0.03, 0.14 - i * 0.012);
+          // Skip over tree zones: draw three segments (left gap, centre, right gap)
           return (
             <path key={i}
-              d={`M0,${y} Q360,${y - 2} 720,${y} Q1080,${y + 2} 1440,${y}`}
-              fill="none" stroke="#1e4535" strokeWidth="0.9"
-              opacity={Math.max(0.02, 0.14 - i * 0.015)}
+              d={`M270,${y} Q${W/2},${y - amp} ${W - 270},${y}`}
+              fill="none" stroke="#36A299" strokeWidth="0.7" opacity={op}
             />
           );
         })}
 
-        {/* Stipple texture — granite shore, left and right margins */}
-        <rect x="0"    y={BASE_Y - 25} width="145" height="260" fill="url(#stipple)" opacity="0.2" />
-        <rect x="1295" y={BASE_Y - 25} width="145" height="260" fill="url(#stipple)" opacity="0.2" />
-
-        {/* Cliff outlines — pen & ink */}
-        <path d="M-10,920 L-10,640 L60,622 L90,600 L130,615 L165,920 Z"
-          fill="none" stroke="#2a6b4a" strokeWidth="0.9" opacity="0.22" />
-        <path d="M1450,920 L1450,648 L1375,630 L1348,608 L1308,622 L1275,920 Z"
-          fill="none" stroke="#2a6b4a" strokeWidth="0.9" opacity="0.22" />
-
-        {/* Cliff hatching — pen & ink diagonal strokes */}
-        <g clipPath="url(#cL)" opacity="0.1">
-          {LH.map((h, i) => (
-            <line key={i} x1={h.x1} y1="588" x2={h.x2} y2="920"
-              stroke="#3d9068" strokeWidth="0.6" />
-          ))}
-        </g>
-        <g clipPath="url(#cR)" opacity="0.1">
-          {RH.map((h, i) => (
-            <line key={i} x1={h.x1} y1="588" x2={h.x2} y2="920"
-              stroke="#3d9068" strokeWidth="0.6" />
-          ))}
-        </g>
+        {/* ── Pine trees — left cluster ────────────────────────────── */}
+        {TREE_DOTS.map((dots, ti) =>
+          dots.map((d, di) => (
+            <circle key={`${ti}-${di}`}
+              cx={d.x} cy={d.y} r={d.r}
+              fill={TREE_COLOR} opacity={d.o}
+            />
+          ))
+        )}
 
       </svg>
     </div>
