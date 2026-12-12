@@ -7,6 +7,7 @@ import type { Trip, TripPost, Poll, TripMember } from "@/lib/trip-types";
 import {
   acceptInviteIfPending,
   createPost,
+  createPoll,
   deletePost,
   vote,
   closePoll,
@@ -61,8 +62,6 @@ function NewPostForm({ tripId, slug }: { tripId: number; slug: string }) {
 }
 
 function NewPollForm({ tripId, slug }: { tripId: number; slug: string }) {
-  // We need a client component for dynamic option fields; use a minimal approach with 6 static option slots
-  const { createPoll } = require("./actions") as typeof import("./actions");
   const action = createPoll.bind(null, tripId, slug);
   return (
     <details className="group border border-border rounded-xl bg-surface">
