@@ -25,12 +25,13 @@ export async function getOrCreateDbUser(
     ([user.firstName, user.lastName].filter(Boolean).join(" ") || null);
 
   const { rows } = await pool.query<{ id: number; email: string }>(
-    `INSERT INTO "User" (email, name, image, "clerkId")
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO "User" (email, name, image, "clerkId", "updatedAt")
+     VALUES ($1, $2, $3, $4, NOW())
      ON CONFLICT (email) DO UPDATE SET
-       "clerkId" = EXCLUDED."clerkId",
-       name      = COALESCE(EXCLUDED.name,  "User".name),
-       image     = COALESCE(EXCLUDED.image, "User".image)
+       "clerkId"   = EXCLUDED."clerkId",
+       name        = COALESCE(EXCLUDED.name,  "User".name),
+       image       = COALESCE(EXCLUDED.image, "User".image),
+       "updatedAt" = NOW()
      RETURNING id, email`,
     [email, name, user.imageUrl ?? null, clerkUserId]
   );
