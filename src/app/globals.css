@@ -1,25 +1,22 @@
 @import "tailwindcss";
 
-/* ─── Design tokens — Adobe color palette
-   #004D47  deep dark teal (primary)
-   #4D3E00  olive brown (tree bark / accent)
-   #4D0043  deep purple (night sky)
-   #36A299  bright teal (hover / accent)
-   #CCB966  warm gold (stars / chrome)
+/* ─── Design tokens — BWCA night lake palette
+   Pulled from the reference pixel art (lake/forest/starry sky):
+   Rich dark teal sky · gold star highlights · deep forest silhouette
    ──────────────────────────────────────────────────────────────── */
 :root {
-  --bg:          #010e0d;   /* near-black */
-  --surface:     #001f1b;   /* dark teal surface */
-  --surface-2:   #002e28;   /* hover tint */
-  --surface-3:   #003d35;   /* raised surface */
-  --brand:       #004D47;   /* primary deep teal */
-  --brand-light: #36A299;   /* bright teal — hover / active */
-  --brand-dim:   #002820;   /* very dark teal — subtle bg */
-  --chrome:      #CCB966;   /* warm gold — icons / accents */
-  --text:        #ddeee5;   /* primary text */
-  --text-muted:  #1a7068;   /* muted teal text */
-  --border:      #002820;   /* dark teal border */
-  --border-2:    #004D47;   /* medium teal border */
+  --bg:          #0c2a35;   /* sky teal — base page background */
+  --surface:     #071e28;   /* darker surface for cards, nav */
+  --surface-2:   #102f3c;   /* hover / pressed state */
+  --surface-3:   #163a48;   /* raised / selected elements */
+  --brand:       #2a9080;   /* vibrant teal accent */
+  --brand-light: #3dbba0;   /* bright hover / active */
+  --brand-dim:   #0d3830;   /* subdued badge / pill bg */
+  --chrome:      #c8a832;   /* warm gold — stars, icons, highlights */
+  --text:        #e0f2ec;   /* primary text — high contrast on teal */
+  --text-muted:  #7bbfb5;   /* secondary text — readable teal-gray */
+  --border:      #1a3f50;   /* visible border */
+  --border-2:    #265870;   /* brighter border for focus rings */
 }
 
 @theme inline {
@@ -50,21 +47,9 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-/* Subtle grain overlay */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 999;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-}
-
 /* ─── Scrollbar ─────────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-track { background: var(--surface); }
 ::-webkit-scrollbar-thumb { background: var(--brand-dim); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--brand); }
 
