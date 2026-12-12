@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useUser, UserButton, SignInButton } from "@clerk/nextjs";
 
 const links = [
   { href: "/",          label: "Home" },
@@ -13,7 +13,7 @@ const links = [
 
 export default function Nav() {
   const pathname = usePathname();
-  const { data: session, status } = useSession();
+  const { user, isLoaded } = useUser();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur-md">
@@ -32,13 +32,9 @@ export default function Nav() {
               <li key={href}>
                 <Link
                   href={href}
-                  className={`
-                    whitespace-nowrap px-3 py-1.5 rounded text-sm font-medium transition-colors
-                    ${active
-                      ? "bg-brand-dim text-brand-light"
-                      : "text-muted hover:text-text hover:bg-surface-2"
-                    }
-                  `}
+                  className={`whitespace-nowrap px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                    active ? "bg-brand-dim text-brand-light" : "text-muted hover:text-text hover:bg-surface-2"
+                  }`}
                 >
                   {label}
                 </Link>
@@ -48,30 +44,14 @@ export default function Nav() {
         </ul>
 
         <div className="shrink-0">
-          {status === "loading" ? null : session?.user ? (
-            <div className="flex items-center gap-2">
-              {session.user.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={session.user.image} alt="" className="w-7 h-7 rounded-full border border-border" />
-              ) : (
-                <span className="w-7 h-7 rounded-full bg-brand-dim flex items-center justify-center text-xs font-bold text-brand-light">
-                  {(session.user.name ?? session.user.email ?? "?")[0].toUpperCase()}
-                </span>
-              )}
-              <button
-                onClick={() => signOut({ callbackUrl: "/" })}
-                className="text-xs text-muted hover:text-text transition-colors"
-              >
-                Sign out
-              </button>
-            </div>
+          {!isLoaded ? null : user ? (
+            <UserButton />
           ) : (
-            <button
-              onClick={() => signIn("google", { callbackUrl: "/trips" })}
-              className="px-3 py-1.5 rounded text-xs font-medium text-muted hover:text-text hover:bg-surface-2 transition-colors"
-            >
-              Sign in
-            </button>
+            <SignInButton mode="redirect">
+              <button className="px-3 py-1.5 rounded text-xs font-medium text-muted hover:text-text hover:bg-surface-2 transition-colors">
+                Sign in
+              </button>
+            </SignInButton>
           )}
         </div>
       </nav>

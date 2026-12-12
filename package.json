@@ -12,6 +12,7 @@
     "db:status": "prisma migration status"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.15.0",
     "@prisma/client": "^7.10.1",
     "@prisma/orm-family-sql": "^8.0.0-rc.28",
     "@prisma/orm-framework": "^8.0.0-rc.28",
@@ -21,7 +22,6 @@
     "@types/pg": "^8.23.1",
     "dotenv": "^18.0.10",
     "next": "16.5.1",
-    "next-auth": "^5.0.0-beta.32",
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

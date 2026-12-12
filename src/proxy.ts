@@ -1,15 +1,12 @@
-import { auth } from "@/auth";
-import { NextResponse } from "next/server";
+import { clerkMiddleware } from "@clerk/nextjs/server";
 
-export default auth((req) => {
-  const isTrips = req.nextUrl.pathname.startsWith("/trips");
-  if (isTrips && !req.auth) {
-    const signIn = new URL("/signin", req.url);
-    signIn.searchParams.set("callbackUrl", req.nextUrl.pathname);
-    return NextResponse.redirect(signIn);
-  }
-});
+// Bare middleware — routes are public by default.
+// Protect individual pages/actions with `await auth.protect()`.
+export default clerkMiddleware();
 
 export const config = {
-  matcher: ["/trips/:path*"],
+  matcher: [
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
+  ],
 };

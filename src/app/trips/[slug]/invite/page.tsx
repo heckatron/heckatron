@@ -1,4 +1,5 @@
-import { auth } from "@/auth";
+import { auth } from "@clerk/nextjs/server";
+import { getOrCreateDbUser } from "@/lib/clerk-user";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import pool from "@/lib/pool";
@@ -10,11 +11,10 @@ export default async function InvitePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const session = await auth();
-  if (!session?.user?.id) redirect("/signin");
-
-  const userEmail = session.user.email ?? "";
-  const userId = parseInt(session.user.id);
+  const { userId: clerkUserId } = await auth.protect();
+  const dbUser = await getOrCreateDbUser(clerkUserId);
+  const userEmail = dbUser.email;
+  const userId = dbUser.id;
 
   // Load trip
   const { rows: tripRows } = await pool.query<{ id: number; name: string; slug: string; organizerId: number }>(

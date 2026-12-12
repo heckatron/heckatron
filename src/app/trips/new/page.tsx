@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { auth } from "@/auth";
+import { auth } from "@clerk/nextjs/server";
+import { getOrCreateDbUser } from "@/lib/clerk-user";
 import { redirect } from "next/navigation";
 import { createTrip } from "../[slug]/actions";
 
 export default async function NewTripPage() {
-  const session = await auth();
-  if (!session?.user?.email || session.user.email !== process.env.ORGANIZER_EMAIL) {
-    redirect("/trips");
-  }
+  const { userId: clerkUserId } = await auth.protect();
+  const dbUser = await getOrCreateDbUser(clerkUserId);
+  if (dbUser.email !== process.env.ORGANIZER_EMAIL) redirect("/trips");
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-16">

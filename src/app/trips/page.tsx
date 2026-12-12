@@ -1,4 +1,5 @@
-import { auth } from "@/auth";
+import { auth } from "@clerk/nextjs/server";
+import { getOrCreateDbUser } from "@/lib/clerk-user";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import pool from "@/lib/pool";
@@ -11,11 +12,10 @@ const TRIP_META = {
 };
 
 export default async function TripsPage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/signin");
-
-  const userId = parseInt(session.user.id);
-  const userEmail = session.user.email ?? "";
+  const { userId: clerkUserId } = await auth.protect();
+  const dbUser = await getOrCreateDbUser(clerkUserId);
+  const userId = dbUser.id;
+  const userEmail = dbUser.email;
   const isGlobalOrg = userEmail === process.env.ORGANIZER_EMAIL;
 
   // Fetch trips this user is a member of
