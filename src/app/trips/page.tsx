@@ -12,6 +12,7 @@ const TRIP_META = {
 };
 
 export default async function TripsPage() {
+  try {
   const { userId: clerkUserId } = await auth.protect();
   const dbUser = await getOrCreateDbUser(clerkUserId);
   const userId = dbUser.id;
@@ -89,4 +90,17 @@ export default async function TripsPage() {
       )}
     </div>
   );
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const stack = err instanceof Error ? err.stack ?? "" : "";
+    console.error("[trips/page] render error:", msg, stack);
+    return (
+      <div className="max-w-2xl mx-auto px-6 py-16 font-mono text-sm">
+        <p className="text-chrome mb-2">⚠ Trips page error (temporary debug view)</p>
+        <pre className="text-xs text-text bg-surface p-4 rounded-lg overflow-auto whitespace-pre-wrap border border-border">
+          {msg}{"\n\n"}{stack}
+        </pre>
+      </div>
+    );
+  }
 }
