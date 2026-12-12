@@ -65,26 +65,80 @@ export async function inviteToTrip(tripId: number, formData: FormData) {
     `SELECT slug, name FROM "Trip" WHERE id = $1`, [tripId]
   );
   const trip = tripRow[0];
+  if (!trip) return;
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://heckatron.com";
+  const tripUrl = `${appUrl}/trips/${trip.slug}`;
+
+  const { clerkClient } = await import("@clerk/nextjs/server");
+  const clerk = await clerkClient();
+
   for (const email of emails) {
+    // Record the pending invite
     await pool.query(
       `INSERT INTO "TripInvite" ("tripId",email) VALUES ($1,$2) ON CONFLICT DO NOTHING`,
       [tripId, email]
     );
-    if (process.env.RESEND_API_KEY && trip) {
+
+    // Check if a Clerk user already exists for this email
+    let isExistingClerkUser = false;
+    try {
+      const { data: found } = await clerk.users.getUserList({ emailAddress: [email] });
+      isExistingClerkUser = found.length > 0;
+    } catch (err) {
+      console.error("[invite] Clerk user lookup failed:", err);
+    }
+
+    if (!isExistingClerkUser) {
+      // New user — send Clerk sign-up invitation (branded, pre-fills email, creates account)
       try {
-        const { Resend } = await import("resend");
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        const url = `${process.env.NEXT_PUBLIC_APP_URL ?? "https://heckatron.com"}/trips/${trip.slug}`;
-        await resend.emails.send({
-          from: "Taylor Heck <noreply@heckatron.com>",
-          to: email,
-          subject: `You're invited to ${trip.name}`,
-          html: `<p>Taylor has invited you to <strong>${trip.name}</strong>.</p><p><a href="${url}">View trip</a></p>`,
+        await clerk.invitations.createInvitation({
+          emailAddress: email,
+          redirectUrl: tripUrl,
+          notify: true,
+          ignoreExisting: true,
         });
-      } catch (err) { console.error("[invite] email send failed:", err); }
+        console.log(`[invite] Clerk invitation sent to ${email}`);
+      } catch (err) {
+        console.error(`[invite] Clerk invitation failed for ${email}:`, err);
+        // Fallback to Resend if Clerk invitation fails (e.g. unclaimed app)
+        await sendResendInvite(email, trip.name, tripUrl, true);
+      }
+    } else {
+      // Existing Clerk user — send a Resend notification to sign in
+      await sendResendInvite(email, trip.name, tripUrl, false);
     }
   }
-  revalidatePath(`/trips/${trip?.slug}/invite`);
+  revalidatePath(`/trips/${trip.slug}/invite`);
+}
+
+async function sendResendInvite(
+  email: string,
+  tripName: string,
+  tripUrl: string,
+  isNewUser: boolean
+) {
+  if (!process.env.RESEND_API_KEY) return;
+  try {
+    const { Resend } = await import("resend");
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const subject = isNewUser
+      ? `You're invited to join ${tripName}`
+      : `You've been added to ${tripName}`;
+    const cta = isNewUser ? "Create an account to join" : "Sign in to view the trip";
+    await resend.emails.send({
+      from: "Taylor Heck <noreply@heckatron.com>",
+      to: email,
+      subject,
+      html: `
+        <p>Taylor Heck has invited you to <strong>${tripName}</strong>.</p>
+        <p><a href="${tripUrl}">${cta}</a></p>
+        <p style="color:#888;font-size:12px">If you don't have an account yet, you'll be prompted to create one at the link above.</p>
+      `,
+    });
+  } catch (err) {
+    console.error("[invite] Resend send failed:", err);
+  }
 }
 
 export async function acceptInviteIfPending(tripId: number, userEmail: string, userId: number) {
