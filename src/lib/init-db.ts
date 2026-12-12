@@ -6,6 +6,8 @@ export async function initTripSchema() {
     -- Extend User table for OAuth sign-in
     ALTER TABLE "User" ADD COLUMN IF NOT EXISTS image      TEXT;
     ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "googleId" TEXT;
+    ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "clerkId"  TEXT;
+    CREATE UNIQUE INDEX IF NOT EXISTS "User_clerkId_key" ON "User"("clerkId");
     ALTER TABLE "User" ADD COLUMN IF NOT EXISTS role       TEXT NOT NULL DEFAULT 'member';
 
     -- Trips
