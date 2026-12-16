@@ -61,8 +61,7 @@ export default function HomePage() {
         <p className="eyebrow">Embedded systems engineer</p>
         <h1 className="profile-title">Taylor Heck<span aria-hidden="true">.</span></h1>
         <p className="text-xl text-muted max-w-xl leading-relaxed">
-          Software engineer with 17+ years building safety-critical embedded
-          systems, aerospace software, and IoT platforms — now running{" "}
+          I&apos;m an embedded software engineer and president of{" "}
           <a
             href="https://backburnerlabs.io"
             target="_blank"
@@ -126,41 +125,20 @@ export default function HomePage() {
       {/* ── About ────────────────────────────────────────────── */}
       <section>
         <SectionLabel>About</SectionLabel>
-        <div className="grid sm:grid-cols-2 gap-6">
-          <div className="space-y-4 text-muted leading-relaxed text-base">
-            <p>
-              I&apos;m a software engineer specializing in embedded systems,
-              safety-critical software, and IoT. Over 17 years I&apos;ve worked
-              across aerospace (DO-178B), medical devices (IEC 62304), oil
-              &amp; gas, and industrial IoT — from low-level firmware in C/C++
-              to full-stack web applications.
-            </p>
-            <p>
-              In 2021 I founded{" "}
-              <a
-                href="https://backburnerlabs.io"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-brand-light hover:text-chrome transition-colors underline underline-offset-2 decoration-brand-dim"
-              >
-                Backburner Labs
-              </a>
-              , an engineering services firm that helps companies design,
-              build, and ship complex software systems.
-            </p>
-          </div>
-          <div className="space-y-4 text-muted leading-relaxed text-base">
-            <p>
-              I hold a B.S. in Software Engineering from the Milwaukee School
-              of Engineering and have spent most of my career where the
-              software can&apos;t just be patched — it has to be right the first
-              time.
-            </p>
-            <p>
-              Outside of work I&apos;m usually playing bass — currently through a
-              Yamaha in a finish that inspired this site&apos;s color palette.
-            </p>
-          </div>
+        <div className="grid gap-6 text-base leading-relaxed text-muted sm:grid-cols-2">
+          <p>
+            I started writing software at Ensco after earning my B.S. in Software
+            Engineering from the Milwaukee School of Engineering. At Esterline
+            Avista, I worked on safety-critical aerospace software. I later moved
+            into telecommunications as a senior software engineer at Multi-Tech
+            Systems.
+          </p>
+          <p>
+            Since 2021, I&apos;ve led Backburner Labs, where our team designs the
+            electronics and writes the software that make a product work.
+            My own background is in embedded software: writing firmware in C and
+            C++, working with embedded Linux, and testing how devices behave.
+          </p>
         </div>
       </section>
 
