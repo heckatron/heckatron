@@ -31,6 +31,7 @@ const form = fields => {
   for (const [key, value] of Object.entries(fields)) data.set(key, value);
   return data;
 };
+const lane = (html, status) => html.split(`<section aria-labelledby="todos-lake-${status}"`)[1].split('</section>')[0];
 const members = [
   { tripId: 1, userId: 11, userName: 'Avery' }, { tripId: 1, userId: 12, userEmail: 'rae@example.test' },
   { tripId: 2, userId: 13, userName: 'Other trip only' },
@@ -47,7 +48,7 @@ test('trip tasks persist through component actions and stay within their trip', 
 
   await t.test('empty form offers only current trip members', async () => {
     const html = await render();
-    assert.match(html, /No tasks yet/);
+    for (const status of ['todo', 'doing', 'done']) assert.match(lane(html, status), /No tasks yet/);
     assert.match(html, /Task title/);
     assert.match(html, /Unassigned/);
     assert.match(html, /rae@example.test/);
@@ -59,15 +60,18 @@ test('trip tasks persist through component actions and stay within their trip', 
   await t.test('assign, reassign, unassign and advance status', async () => {
     assert.deepEqual(task, { id: task.id, title: 'Reserve permit', status: 'todo', assigneeId: 12 });
     let html = await render();
-    assert.match(html, /<h3[^>]*>Reserve permit<\/h3>/);
+    assert.match(lane(html, 'todo'), /<h4[^>]*>Reserve permit<\/h4>/);
     assert.match(html, /value="12" selected=""/);
     assert.match(html, /value="todo" selected=""/);
     await saveTripTodo(1, task.id, form({ status: 'doing', assigneeId: '11' }));
     html = await render();
+    assert.match(lane(html, 'doing'), /Reserve permit/);
+    assert.doesNotMatch(lane(html, 'todo'), /Reserve permit/);
     assert.match(html, /value="doing" selected=""/);
     assert.match(html, /value="11" selected=""/);
     await saveTripTodo(1, task.id, form({ status: 'done', assigneeId: '' }));
     assert.deepEqual(await listTodos(db, 1, 12), [{ ...task, status: 'done', assigneeId: null }]);
+    assert.match(lane(await render(), 'done'), /Reserve permit/);
     assert.deepEqual(paths, Array(3).fill('/trips/lake'));
   });
 
