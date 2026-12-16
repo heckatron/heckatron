@@ -1,3 +1,4 @@
+import { DashboardPanel, AddEntry } from "./dashboard-panel";
 import pool from "@/lib/pool";
 import { requireTripAccess } from "@/lib/trip-access";
 import { listTodos, todoStatuses, todoTitleLimit, type TodoStatus } from "@/lib/trip-todos";
@@ -7,7 +8,6 @@ import { addTripTodo, saveTripTodo } from "./todo-actions";
 const labels: Record<TodoStatus, string> = { todo: "To do", doing: "Doing", done: "Done" };
 const control = "mt-1 block w-full rounded-lg border border-border-2 bg-surface-2 px-3 py-2 text-text";
 const button = "rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-bg hover:bg-brand-light";
-const panel = "rounded-xl border border-border bg-surface p-4";
 
 function Assignee({ members, value }: { members: TripMember[]; value: number | null }) {
   return (
@@ -27,15 +27,8 @@ export async function TripTodos({ tripId, slug, members }: { tripId: number; slu
   const names = new Map(tripMembers.map(m => [m.userId, m.userName || m.userEmail || `Member ${m.userId}`]));
   const headingId = `todos-${slug}`;
   return (
-    <section id="todos" aria-labelledby={headingId} className="space-y-4">
-      <h2 id={headingId} className="text-xl font-semibold">Trip to-dos</h2>
-      <form action={addTripTodo.bind(null, tripId)} aria-label="Add a task" className={`${panel} grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end`}>
-        <label className="block min-w-0 text-sm text-muted">Task title
-          <input name="title" className={control} required maxLength={todoTitleLimit} placeholder="e.g. Reserve a campsite" />
-        </label>
-        <Assignee members={tripMembers} value={null} />
-        <button className={button} type="submit">Add task</button>
-      </form>
+    <DashboardPanel id="todos" title="Trip to-dos">
+
       <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {todoStatuses.map(status => {
           const cards = todos.filter(todo => todo.status === status);
@@ -74,6 +67,15 @@ export async function TripTodos({ tripId, slug, members }: { tripId: number; slu
           );
         })}
       </div>
-    </section>
+      <AddEntry label="Add a task">
+        <form action={addTripTodo.bind(null, tripId)} aria-label="Add a task" className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+          <label className="block min-w-0 text-sm text-muted">Task title
+            <input name="title" className={control} required maxLength={todoTitleLimit} placeholder="e.g. Reserve a campsite" />
+          </label>
+          <Assignee members={tripMembers} value={null} />
+          <button className={button} type="submit">Add task</button>
+        </form>
+      </AddEntry>
+    </DashboardPanel>
   );
 }

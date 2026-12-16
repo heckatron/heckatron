@@ -1,3 +1,4 @@
+import { DashboardPanel, AddEntry } from "./dashboard-panel";
 import { auth } from "@clerk/nextjs/server";
 import { getOrCreateDbUser } from "@/lib/clerk-user";
 import { notFound, redirect } from "next/navigation";
@@ -34,11 +35,8 @@ const POST_META = {
 function NewPollForm({ tripId }: { tripId: number }) {
   const action = createPoll.bind(null, tripId);
   return (
-    <details className="group border border-border rounded-xl bg-surface">
-      <summary className="cursor-pointer px-5 py-4 text-sm font-semibold text-muted hover:text-text transition-colors select-none list-none flex items-center gap-2">
-        <span>+</span> Create a poll
-      </summary>
-      <form action={action} className="px-5 pb-5 space-y-3 border-t border-border mt-0 pt-4">
+    <AddEntry label="Create a poll">
+      <form action={action} className="space-y-3">
         <div>
           <label className="block text-xs font-mono uppercase tracking-wide text-muted mb-1.5">Question</label>
           <input name="question" required placeholder="Best weekend for the trip?"
@@ -75,7 +73,7 @@ function NewPollForm({ tripId }: { tripId: number }) {
           Create poll
         </button>
       </form>
-    </details>
+    </AddEntry>
   );
 }
 
@@ -192,11 +190,7 @@ export default async function TripPage({
         {['Polls','Itinerary','Announcements','Notes','Calendar','Todos','Decisions','Members'].map(label =>
           <a key={label} href={`#${label.toLowerCase()}`} className="rounded-full border border-border bg-surface px-4 py-2 text-sm text-brand hover:bg-surface-2">{label}</a>)}
       </nav>
-      <section id="polls" className="scroll-mt-24 rounded-xl bg-surface border border-border p-4 sm:p-6">
-        <div className="flex items-center gap-3 mb-5">
-          <h2 className="section-title">Polls</h2>
-          <div className="flex-1 h-px bg-border" />
-        </div>
+      <DashboardPanel id="polls" title="Polls">
 
         {polls.length === 0 && !isOrg && (
           <p className="text-sm text-muted">No polls yet.</p>
@@ -269,7 +263,7 @@ export default async function TripPage({
 
           {isOrg && <NewPollForm tripId={trip.id} />}
         </div>
-      </section>
+      </DashboardPanel>
 
       {/* Itinerary */}
       <PostSection
@@ -306,26 +300,24 @@ export default async function TripPage({
 
       <TripCalendar tripId={trip.id} slug={slug} month={month} isPlanner={isOrg} />
       <TripTodos tripId={trip.id} slug={slug} members={members} />
-      <section id="decisions" className="scroll-mt-24 rounded-xl bg-surface border border-border p-4 sm:p-6 space-y-4">
-        <h2 className="section-title">Decision log</h2>
+      <DashboardPanel id="decisions" title="Decision log">
         <p className="text-sm text-muted">Record what the group agreed and why. Entries stay in the trip history.</p>
-        <form action={addDecision.bind(null, trip.id)} className="grid gap-3 rounded-xl border border-border bg-surface p-5">
-          <label>Decision<textarea name="decision" required maxLength={2000} rows={2} className="mt-1 block w-full rounded border border-border bg-surface-2 p-2" /></label>
-          <label>Reason or context (optional)<textarea name="rationale" maxLength={4000} rows={2} className="mt-1 block w-full rounded border border-border bg-surface-2 p-2" /></label>
-          <button className="justify-self-start rounded bg-brand px-4 py-2 font-semibold">Record decision</button>
-        </form>
+
         {!decisions.length && <p className="text-muted">No decisions recorded yet.</p>}
         <ol className="space-y-3">{decisions.map(d => <li key={d.id} className="rounded-lg border-l-2 border-chrome bg-surface p-4 break-words">
           <p className="whitespace-pre-wrap font-semibold">{d.decision}</p>
           {d.rationale && <p className="mt-2 whitespace-pre-wrap text-muted">{d.rationale}</p>}
           <p className="mt-2 text-xs text-muted">{d.author} · <time dateTime={d.createdAt.toISOString()}>{d.createdAt.toUTCString()}</time></p>
         </li>)}</ol>
-      </section>
-      <section id="members" className="scroll-mt-24 rounded-xl bg-surface border border-border p-4 sm:p-6">
-        <div className="flex items-center gap-3 mb-5">
-          <h2 className="section-title">Members ({members.length})</h2>
-          <div className="flex-1 h-px bg-border" />
-        </div>
+        <AddEntry label="Record a decision">
+          <form action={addDecision.bind(null, trip.id)} className="grid gap-3">
+            <label>Decision<textarea name="decision" required maxLength={2000} rows={2} className="mt-1 block w-full rounded border border-border bg-surface-2 p-2" /></label>
+            <label>Reason or context (optional)<textarea name="rationale" maxLength={4000} rows={2} className="mt-1 block w-full rounded border border-border bg-surface-2 p-2" /></label>
+            <button className="justify-self-start rounded bg-brand px-4 py-2 font-semibold">Record decision</button>
+          </form>
+        </AddEntry>
+      </DashboardPanel>
+      <DashboardPanel id="members" title={`Members (${members.length})`}>
         <div className="flex flex-wrap gap-3">
           {members.map((m) => (
             <div key={m.id}
@@ -352,7 +344,7 @@ export default async function TripPage({
             </div>
           ))}
         </div>
-      </section>
+      </DashboardPanel>
 
     </div>
   );
@@ -372,11 +364,7 @@ function PostSection({
   showAdd: boolean;
 }) {
   return (
-    <section id={title.toLowerCase()} className="scroll-mt-24 rounded-xl bg-surface border border-border p-4 sm:p-6">
-      <div className="flex items-center gap-3 mb-5">
-        <h2 className="section-title">{title}</h2>
-        <div className="flex-1 h-px bg-border" />
-      </div>
+    <DashboardPanel id={title.toLowerCase()} title={title}>
 
       {posts.length === 0 && !showAdd ? (
         <p className="text-sm text-muted">Nothing here yet.</p>
@@ -412,12 +400,9 @@ function PostSection({
           })}
 
           {showAdd && (
-            <details className="group border border-border rounded-xl bg-surface">
-              <summary className="cursor-pointer px-5 py-4 text-sm font-semibold text-muted hover:text-text transition-colors select-none list-none flex items-center gap-2">
-                <span>+</span> Add {title.toLowerCase()} entry
-              </summary>
+            <AddEntry label={`Add ${title.toLowerCase()} entry`}>
               <form action={createPost.bind(null, tripId)}
-                className="px-5 pb-5 space-y-3 border-t border-border mt-0 pt-4">
+                className="space-y-3">
                 <input type="hidden" name="type" value={defaultType} />
                 <div>
                   <label className="block text-xs font-mono uppercase tracking-wide text-muted mb-1.5">Title</label>
@@ -434,10 +419,10 @@ function PostSection({
                   Post
                 </button>
               </form>
-            </details>
+            </AddEntry>
           )}
         </div>
       )}
-    </section>
+    </DashboardPanel>
   );
 }

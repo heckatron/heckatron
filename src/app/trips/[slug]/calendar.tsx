@@ -1,3 +1,4 @@
+import { DashboardPanel, AddEntry } from "./dashboard-panel";
 import Link from 'next/link';
 import pool from '@/lib/pool';
 import { calendarMonth, calendarHref, dateLabel } from '@/lib/trip-calendar';
@@ -22,11 +23,8 @@ export async function TripCalendar({ tripId, slug, isPlanner, month }: Props) {
     if (day) day.push(event); else byDate.set(event.date, [event]);
   }
   return (
-    <section id="calendar" aria-labelledby="calendar-title" className="min-w-0 space-y-5 rounded-xl border border-border bg-surface p-3 sm:p-6">
-      <header>
-        <h2 id="calendar-title" className="text-xl font-semibold">Trip calendar</h2>
-        <p className="mt-1 text-sm text-muted">Add a date to the shared itinerary. Select a highlighted day to read its events.</p>
-      </header>
+    <DashboardPanel id="calendar" title="Trip calendar">
+      <p className="text-sm text-muted">Add a date to the shared itinerary. Select a highlighted day to read its events.</p>
       <div className="flex flex-wrap items-center justify-between gap-x-3">
         <h3 className="text-lg font-semibold">{view.label}</h3>
         <nav aria-label="Calendar months" className="flex flex-wrap gap-1">
@@ -63,15 +61,14 @@ export async function TripCalendar({ tripId, slug, isPlanner, month }: Props) {
           </li>
         ))}</ol>}
       </div>
-      <details className="rounded-lg border border-border-2">
-        <summary className="cursor-pointer p-3 font-semibold text-brand-light">Add a dated event</summary>
-        <form action={createCalendarEvent.bind(null, tripId)} className="grid gap-3 px-3 pb-4 text-sm">
+      <AddEntry label="Add a dated event">
+        <form action={createCalendarEvent.bind(null, tripId)} className="grid gap-3 text-sm">
           <label>Event title<input name="title" required maxLength={120} pattern=".*\S.*" className={field} /></label>
           <label>Date<input type="date" name="date" min="0001-01-01" max="9999-12-31" defaultValue={view.current.startsWith(view.month) ? view.current : view.first} required className={`${field} [color-scheme:dark]`} /></label>
           <label>Details (optional)<textarea name="details" maxLength={1500} rows={3} className={field} /></label>
           <button className="min-h-11 justify-self-start rounded-lg bg-brand px-4 py-2 font-semibold hover:bg-brand-light">Add event</button>
         </form>
-      </details>
-    </section>
+      </AddEntry>
+    </DashboardPanel>
   );
 }
