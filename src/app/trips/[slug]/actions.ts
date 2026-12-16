@@ -7,21 +7,12 @@ import pool from "@/lib/pool";
 import { getOrCreateDbUser } from "@/lib/clerk-user";
 import type { TripType } from "@/lib/trip-types";
 
+import { requireTripAccess } from '@/lib/trip-access';
+import { recordDecision, removeParticipant } from '@/lib/trip-planning';
+
 async function requireDbUser() {
   const { userId } = await auth.protect();
   return getOrCreateDbUser(userId);
-}
-
-async function isOrganizer(dbUserId: number, tripId: number) {
-  const { rows } = await pool.query<{ organizerId: number }>(
-    `SELECT "organizerId" FROM "Trip" WHERE id = $1`, [tripId]
-  );
-  if (!rows[0]) return false;
-  if (rows[0].organizerId === dbUserId) return true;
-  const { rows: u } = await pool.query<{ email: string }>(
-    `SELECT email FROM "User" WHERE id = $1`, [dbUserId]
-  );
-  return u[0]?.email === process.env.ORGANIZER_EMAIL;
 }
 
 export async function createTrip(formData: FormData) {
@@ -56,8 +47,8 @@ export async function createTrip(formData: FormData) {
 }
 
 export async function inviteToTrip(tripId: number, formData: FormData) {
-  const user = await requireDbUser();
-  if (!(await isOrganizer(user.id, tripId))) throw new Error("Not authorized.");
+  const access = await requireTripAccess(tripId);
+  if (!access.isPlanner) throw new Error("Not authorized.");
   const rawEmails = String(formData.get("emails") ?? "");
   const emails = rawEmails.split(/[\s,;]+/).map(e=>e.trim().toLowerCase()).filter(e=>e.includes("@"));
   if (!emails.length) return;
@@ -141,47 +132,34 @@ async function sendResendInvite(
   }
 }
 
-export async function acceptInviteIfPending(tripId: number, userEmail: string, userId: number) {
-  const { rows } = await pool.query(
-    `SELECT id FROM "TripInvite" WHERE "tripId"=$1 AND email=$2 AND accepted=FALSE`,
-    [tripId, userEmail.toLowerCase()]
-  );
-  if (!rows.length) return false;
-  await pool.query(`UPDATE "TripInvite" SET accepted=TRUE WHERE "tripId"=$1 AND email=$2`, [tripId, userEmail.toLowerCase()]);
-  await pool.query(
-    `INSERT INTO "TripMember" ("tripId","userId",role) VALUES ($1,$2,'member') ON CONFLICT DO NOTHING`,
-    [tripId, userId]
-  );
-  return true;
-}
-
-export async function createPost(tripId: number, slug: string, formData: FormData) {
-  const user = await requireDbUser();
+export async function createPost(tripId: number, formData: FormData) {
+  const access = await requireTripAccess(tripId);
   const title = String(formData.get("title")??"").trim();
   const content = String(formData.get("content")??"").trim();
   const type = String(formData.get("type")??"note");
+  if (!['note','itinerary','announcement'].includes(type) || (type !== 'note' && !access.isPlanner)) throw new Error('Not authorized.' );
   if (!title || !content) throw new Error("Title and content required.");
   await pool.query(
     `INSERT INTO "TripPost" (title,content,type,"tripId","authorId") VALUES ($1,$2,$3,$4,$5)`,
-    [title, content, type, tripId, user.id]
+    [title, content, type, tripId, access.userId]
   );
-  revalidatePath(`/trips/${slug}`);
+  revalidatePath(`/trips/${access.slug}`);
 }
 
-export async function deletePost(postId: number, tripId: number, slug: string) {
-  const user = await requireDbUser();
+export async function deletePost(postId: number, tripId: number) {
+  const access = await requireTripAccess(tripId);
   const { rows } = await pool.query<{ authorId: number }>(
     `SELECT "authorId" FROM "TripPost" WHERE id=$1 AND "tripId"=$2`, [postId, tripId]
   );
   if (!rows[0]) return;
-  if (rows[0].authorId !== user.id && !(await isOrganizer(user.id, tripId))) throw new Error("Not authorized.");
+  if (rows[0].authorId !== access.userId && !access.isPlanner) throw new Error("Not authorized.");
   await pool.query(`DELETE FROM "TripPost" WHERE id=$1`, [postId]);
-  revalidatePath(`/trips/${slug}`);
+  revalidatePath(`/trips/${access.slug}`);
 }
 
-export async function createPoll(tripId: number, slug: string, formData: FormData) {
-  const user = await requireDbUser();
-  if (!(await isOrganizer(user.id, tripId))) throw new Error("Only the organizer can create polls.");
+export async function createPoll(tripId: number, formData: FormData) {
+  const access = await requireTripAccess(tripId);
+  if (!access.isPlanner) throw new Error("Only the organizer can create polls.");
   const question = String(formData.get("question")??"").trim();
   const description = String(formData.get("description")??"").trim()||null;
   const deadlineRaw = String(formData.get("deadline")??"").trim();
@@ -200,11 +178,11 @@ export async function createPoll(tripId: number, slug: string, formData: FormDat
   for (const label of options) {
     await pool.query(`INSERT INTO "PollOption" (label,"pollId") VALUES ($1,$2)`, [label, rows[0].id]);
   }
-  revalidatePath(`/trips/${slug}`);
+  revalidatePath(`/trips/${access.slug}`);
 }
 
-export async function vote(optionId: number, tripId: number, slug: string) {
-  const user = await requireDbUser();
+export async function vote(optionId: number, tripId: number) {
+  const access = await requireTripAccess(tripId);
   const { rows } = await pool.query(
     `SELECT po.id FROM "PollOption" po JOIN "Poll" p ON p.id=po."pollId"
      WHERE po.id=$1 AND p."tripId"=$2 AND p.closed=FALSE`,
@@ -212,22 +190,36 @@ export async function vote(optionId: number, tripId: number, slug: string) {
   );
   if (!rows.length) throw new Error("Invalid option.");
   const existing = await pool.query(
-    `SELECT id FROM "PollVote" WHERE "optionId"=$1 AND "voterId"=$2`, [optionId, user.id]
+    `SELECT id FROM "PollVote" WHERE "optionId"=$1 AND "voterId"=$2`, [optionId, access.userId]
   );
   if (existing.rows.length > 0) {
-    await pool.query(`DELETE FROM "PollVote" WHERE "optionId"=$1 AND "voterId"=$2`, [optionId, user.id]);
+    await pool.query(`DELETE FROM "PollVote" WHERE "optionId"=$1 AND "voterId"=$2`, [optionId, access.userId]);
   } else {
     await pool.query(
       `INSERT INTO "PollVote" ("optionId","voterId") VALUES ($1,$2) ON CONFLICT DO NOTHING`,
-      [optionId, user.id]
+      [optionId, access.userId]
     );
   }
+  revalidatePath(`/trips/${access.slug}`);
+}
+
+export async function closePoll(pollId: number, tripId: number) {
+  const access = await requireTripAccess(tripId);
+  if (!access.isPlanner) throw new Error("Not authorized.");
+  await pool.query(`UPDATE "Poll" SET closed=TRUE WHERE id=$1 AND "tripId"=$2`, [pollId, tripId]);
+  revalidatePath(`/trips/${access.slug}`);
+}
+
+export async function addDecision(tripId: number, form: FormData) {
+  const { userId, slug } = await requireTripAccess(tripId);
+  await recordDecision(pool, tripId, userId, String(form.get('decision') ?? ''), String(form.get('rationale') ?? ''));
   revalidatePath(`/trips/${slug}`);
 }
 
-export async function closePoll(pollId: number, tripId: number, slug: string) {
-  const user = await requireDbUser();
-  if (!(await isOrganizer(user.id, tripId))) throw new Error("Not authorized.");
-  await pool.query(`UPDATE "Poll" SET closed=TRUE WHERE id=$1 AND "tripId"=$2`, [pollId, tripId]);
+export async function removeMember(tripId: number, target: number) {
+  const { userId, slug, isPlanner } = await requireTripAccess(tripId);
+  if (!isPlanner || !(await removeParticipant(pool, tripId, userId, target))) throw new Error('This member cannot be removed.');
   revalidatePath(`/trips/${slug}`);
+  revalidatePath(`/trips/${slug}/invite`);
+  revalidatePath('/trips');
 }

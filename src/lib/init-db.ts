@@ -1,3 +1,6 @@
+import { decisionSchema } from './trip-planning';
+import { todoSchema } from './trip-todos';
+import { calendarSchema } from './trip-calendar';
 import pool from "./pool";
 
 /** Run once at startup — fully self-contained, idempotent schema for all app tables.
@@ -112,6 +115,8 @@ export async function initTripSchema() {
     "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE("optionId", "voterId")
   )`);
+
+  for (const sql of [decisionSchema, ...todoSchema, ...calendarSchema]) await pool.query(sql);
 
   console.log("[init-db] schema check complete");
 }

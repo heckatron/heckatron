@@ -1,5 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
-import { getOrCreateDbUser } from "@/lib/clerk-user";
+import { requireTripAccess } from "@/lib/trip-access";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import pool from "@/lib/pool";
@@ -11,11 +10,6 @@ export default async function InvitePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { userId: clerkUserId } = await auth.protect();
-  const dbUser = await getOrCreateDbUser(clerkUserId);
-  const userEmail = dbUser.email;
-  const userId = dbUser.id;
-
   // Load trip
   const { rows: tripRows } = await pool.query<{ id: number; name: string; slug: string; organizerId: number }>(
     `SELECT id, name, slug, "organizerId" FROM "Trip" WHERE slug = $1`,
@@ -24,7 +18,7 @@ export default async function InvitePage({
   const trip = tripRows[0];
   if (!trip) notFound();
 
-  const isOrg = trip.organizerId === userId || userEmail === process.env.ORGANIZER_EMAIL;
+  const { isPlanner: isOrg } = await requireTripAccess(trip.id);
   if (!isOrg) redirect(`/trips/${slug}`);
 
   // Load invites
