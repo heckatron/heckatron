@@ -12,7 +12,7 @@ const TRIP_META = {
 
 export default async function TripsPage() {
   const { userId: clerkUserId } = await auth.protect();
-  const dbUser = await getOrCreateDbUser(clerkUserId);
+  const dbUser = await getOrCreateDbUser(clerkUserId, true);
   const userId = dbUser.id;
   const userEmail = dbUser.email;
   const isGlobalOrg = userEmail === process.env.ORGANIZER_EMAIL;

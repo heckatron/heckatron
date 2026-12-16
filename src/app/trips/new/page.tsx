@@ -6,7 +6,7 @@ import { createTrip } from "../[slug]/actions";
 
 export default async function NewTripPage() {
   const { userId: clerkUserId } = await auth.protect();
-  const dbUser = await getOrCreateDbUser(clerkUserId);
+  const dbUser = await getOrCreateDbUser(clerkUserId, true);
   if (dbUser.email !== process.env.ORGANIZER_EMAIL) redirect("/trips");
 
   return (

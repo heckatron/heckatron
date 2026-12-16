@@ -87,7 +87,7 @@ export default async function TripPage({
 }) {
   const { slug } = await params;
   const { userId: clerkUserId } = await auth.protect();
-  const dbUser = await getOrCreateDbUser(clerkUserId);
+  const dbUser = await getOrCreateDbUser(clerkUserId, true);
   const userId = dbUser.id;
 
 
@@ -113,7 +113,7 @@ export default async function TripPage({
 
   // Load posts (all types), polls + options + vote counts
   const { rows: posts } = await pool.query<TripPost & { authorName: string | null }>(
-    `SELECT tp.*, u.name AS "authorName"
+    `SELECT tp.*, COALESCE(u.name, u.email) AS "authorName"
      FROM "TripPost" tp
      JOIN "User" u ON u.id = tp."authorId"
      WHERE tp."tripId" = $1
