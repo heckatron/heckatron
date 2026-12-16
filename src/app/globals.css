@@ -5,16 +5,16 @@
    Rich dark teal sky · gold star highlights · deep forest silhouette
    ──────────────────────────────────────────────────────────────── */
 :root {
-  --bg:          #0c2a35;   /* sky teal — base page background */
+  --bg:          #0a2027;   /* sky teal — base page background */
   --surface:     #071e28;   /* darker surface for cards, nav */
   --surface-2:   #102f3c;   /* hover / pressed state */
   --surface-3:   #163a48;   /* raised / selected elements */
-  --brand:       #2a9080;   /* vibrant teal accent */
-  --brand-light: #3dbba0;   /* bright hover / active */
+  --brand:       #71d9bd;   /* vibrant teal accent */
+  --brand-light: #a0f0d4;   /* bright hover / active */
   --brand-dim:   #0d3830;   /* subdued badge / pill bg */
-  --chrome:      #c8a832;   /* warm gold — stars, icons, highlights */
+  --chrome:      #ead18b;   /* warm gold — stars, icons, highlights */
   --text:        #e0f2ec;   /* primary text — high contrast on teal */
-  --text-muted:  #7bbfb5;   /* secondary text — readable teal-gray */
+  --text-muted:  #b7cfc9;   /* secondary text — readable teal-gray */
   --border:      #1a3f50;   /* visible border */
   --border-2:    #265870;   /* brighter border for focus rings */
 }
@@ -56,7 +56,7 @@ body {
 /* ─── Selection ─────────────────────────────────────────────────── */
 ::selection {
   background: var(--brand);
-  color: var(--text);
+  color: var(--bg);
 }
 
 /* ─── Focus ─────────────────────────────────────────────────────── */
@@ -65,8 +65,30 @@ body {
   outline-offset: 3px;
 }
 
-/* ─── Link base ─────────────────────────────────────────────────── */
-a {
-  color: inherit;
-  text-decoration: none;
+
+/* Let Tailwind's link colors and underline utilities win over its reset. */
+.lake-backdrop { position: fixed; inset: 0; pointer-events: none; background: linear-gradient(90deg, #071d25e8, #081e25ec 65%, #091d24db), url('/boundary-waters.webp') center 72% / cover; }
+footer { background: var(--surface); }
+.site-nav, .profile-wrap { width: min(68rem, calc(100% - 2.5rem)); margin-inline: auto; }
+.site-nav { min-height: 4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.nav-links { display: flex; gap: .4rem; }
+.compass-mark { color: var(--chrome); font-size: 1.35rem; vertical-align: middle; }
+.profile-wrap { margin-block: clamp(1.5rem, 5vw, 4rem); display: grid; gap: clamp(1.5rem, 3vw, 2.75rem); }
+.profile-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.eyebrow, .lake-plate figcaption { font: 600 .72rem/1.5 var(--font-geist-mono), monospace; text-transform: uppercase; letter-spacing: .12em; }
+.eyebrow, .profile-title span, .lake-plate figcaption span { color: var(--chrome); }
+.profile-title, .section-title { font-family: Georgia, 'Times New Roman', serif; }
+.profile-title { font-size: clamp(3.6rem, 7vw, 6.25rem); line-height: 1; letter-spacing: -.055em; }
+.lake-plate { padding: .5rem; background: var(--surface); border: 1px solid #385352; border-radius: .4rem; }
+.lake-plate img { width: 100%; aspect-ratio: 1.16; object-fit: cover; object-position: bottom; border-radius: .14rem; }
+.lake-plate figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem; padding: .7rem .3rem .15rem; font-size: .62rem; color: var(--text-muted); }
+.profile-wrap > section:not(.profile-hero) { background: var(--surface); border: 1px solid var(--border); padding: clamp(1.25rem, 4vw, 3rem); border-radius: .65rem; }
+.section-title { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+.bg-brand:is(a,button), ::selection { color: var(--surface); }
+@media (max-width: 640px) {
+  .site-nav { display: grid; grid-template-columns: 1fr auto; row-gap: 0; padding-block: .45rem .25rem; }
+  .nav-links { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
+  .profile-hero { grid-template-columns: 1fr; gap: 1.5rem; }
+  .lake-plate img { aspect-ratio: 1.9; }
 }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

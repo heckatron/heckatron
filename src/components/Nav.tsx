@@ -16,23 +16,24 @@ export default function Nav() {
   const { user, isLoaded } = useUser();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-bg/90 backdrop-blur-md">
-      <nav className="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-50 border-b border-border bg-surface">
+      <nav className="site-nav">
         <Link
           href="/"
           className="font-mono text-sm font-semibold tracking-widest uppercase text-brand-light hover:text-chrome transition-colors shrink-0"
         >
-          heckatron
+          <span aria-hidden="true" className="compass-mark">✧</span> heckatron
         </Link>
 
-        <ul className="flex items-center gap-1 overflow-x-auto">
+        <ul className="nav-links">
           {links.map(({ href, label }) => {
             const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
             return (
               <li key={href}>
                 <Link
                   href={href}
-                  className={`whitespace-nowrap px-3 py-1.5 rounded text-sm font-medium transition-colors ${
+                  aria-current={active ? "page" : undefined}
+                  className={`block whitespace-nowrap px-3 py-2 rounded text-sm font-medium transition-colors ${
                     active ? "bg-brand-dim text-brand-light" : "text-muted hover:text-text hover:bg-surface-2"
                   }`}
                 >

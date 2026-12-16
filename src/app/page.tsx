@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 /* ─── Icons ────────────────────────────────────────────────── */
@@ -44,7 +45,7 @@ function Tag({ children }: { children: React.ReactNode }) {
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-center gap-3 mb-6">
-      <span className="text-xs font-mono uppercase tracking-widest text-brand">{children}</span>
+      <h2 className="section-title">{children}</h2>
       <div className="flex-1 h-px bg-border" />
     </div>
   );
@@ -52,22 +53,13 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 export default function HomePage() {
   return (
-    <div className="max-w-4xl mx-auto px-6 py-16 space-y-24">
+    <div className="profile-wrap">
 
       {/* ── Hero ─────────────────────────────────────────────── */}
-      <section className="space-y-6">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-dim bg-brand-dim/40 text-xs font-mono text-brand-light">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-light opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-brand" />
-          </span>
-          President · Backburner Labs
-        </div>
-
-        <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-none">
-          Taylor Heck
-        </h1>
-
+      <section className="profile-hero">
+        <div className="space-y-5">
+        <p className="eyebrow">Embedded systems engineer</p>
+        <h1 className="profile-title">Taylor Heck<span aria-hidden="true">.</span></h1>
         <p className="text-xl text-muted max-w-xl leading-relaxed">
           Software engineer with 17+ years building safety-critical embedded
           systems, aerospace software, and IoT platforms — now running{" "}
@@ -124,16 +116,21 @@ export default function HomePage() {
             <MailIcon />
           </a>
         </div>
+        </div>
+        <figure className="lake-plate">
+          <Image src="/boundary-waters.webp" width={1024} height={1024} preload unoptimized alt="Gold starlight over a pine-covered bluff and still lake." />
+          <figcaption><span>Plate 01</span> Boundary Waters · Nocturne</figcaption>
+        </figure>
       </section>
 
       {/* ── About ────────────────────────────────────────────── */}
       <section>
         <SectionLabel>About</SectionLabel>
-        <div className="grid sm:grid-cols-2 gap-8">
-          <div className="space-y-4 text-muted leading-relaxed text-sm">
+        <div className="grid sm:grid-cols-2 gap-6">
+          <div className="space-y-4 text-muted leading-relaxed text-base">
             <p>
-              I'm a software engineer specializing in embedded systems,
-              safety-critical software, and IoT. Over 17 years I've worked
+              I&apos;m a software engineer specializing in embedded systems,
+              safety-critical software, and IoT. Over 17 years I&apos;ve worked
               across aerospace (DO-178B), medical devices (IEC 62304), oil
               &amp; gas, and industrial IoT — from low-level firmware in C/C++
               to full-stack web applications.
@@ -152,16 +149,16 @@ export default function HomePage() {
               build, and ship complex software systems.
             </p>
           </div>
-          <div className="space-y-4 text-muted leading-relaxed text-sm">
+          <div className="space-y-4 text-muted leading-relaxed text-base">
             <p>
               I hold a B.S. in Software Engineering from the Milwaukee School
               of Engineering and have spent most of my career where the
-              software can't just be patched — it has to be right the first
+              software can&apos;t just be patched — it has to be right the first
               time.
             </p>
             <p>
-              Outside of work I'm usually playing bass — currently through a
-              Yamaha in a finish that inspired this site's color palette.
+              Outside of work I&apos;m usually playing bass — currently through a
+              Yamaha in a finish that inspired this site&apos;s color palette.
             </p>
           </div>
         </div>
@@ -189,7 +186,7 @@ export default function HomePage() {
               tags: ["Aerospace", "Medical Devices", "IoT", "Telecom", "Oil & Gas"],
             },
           ].map(({ label, tags }) => (
-            <div key={label} className="flex gap-4 items-start">
+            <div key={label} className="flex flex-col sm:flex-row gap-2 sm:gap-4 items-start">
               <span className="w-28 shrink-0 text-xs font-mono text-brand pt-0.5 uppercase tracking-wide">
                 {label}
               </span>
@@ -260,7 +257,7 @@ export default function HomePage() {
                   </div>
                   <span className="text-xs font-mono text-muted tabular-nums">{period}</span>
                 </div>
-                <p className="text-xs text-muted leading-relaxed">{desc}</p>
+                <p className="text-sm text-muted leading-relaxed">{desc}</p>
               </div>
             </div>
           ))}
@@ -313,7 +310,7 @@ export default function HomePage() {
               <span className="text-xs font-semibold text-text group-hover:text-brand-light transition-colors">
                 {label}
               </span>
-              <p className="text-xs text-muted leading-relaxed hidden sm:block">{desc}</p>
+              <p className="text-sm text-muted leading-relaxed">{desc}</p>
             </div>
           ))}
         </div>
@@ -324,7 +321,7 @@ export default function HomePage() {
         <SectionLabel>Get in touch</SectionLabel>
         <p className="text-muted text-sm mb-6 max-w-md">
           Have a project that needs embedded expertise, a consulting engagement,
-          or just want to talk shop? I'm always open to a conversation.
+          or just want to talk shop? I&apos;m always open to a conversation.
         </p>
         <div className="flex flex-wrap gap-3">
           <a

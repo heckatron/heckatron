@@ -49,8 +49,8 @@ export default function PortfolioPage() {
     <div className="max-w-4xl mx-auto px-6 py-16">
       <div className="mb-14">
         <p className="text-xs font-mono uppercase tracking-widest text-brand mb-3">Portfolio</p>
-        <h1 className="text-4xl font-bold tracking-tight mb-4">Things I've built</h1>
-        <p className="text-muted max-w-lg leading-relaxed text-sm">
+        <h1 className="font-serif text-5xl tracking-tight mb-4">Things I&apos;ve built</h1>
+        <p className="text-muted max-w-lg leading-relaxed text-base">
           Seventeen years of work spans safety-critical aerospace firmware,
           medical device software, IoT platforms, and web applications. A
           selection is below.
@@ -64,7 +64,7 @@ export default function PortfolioPage() {
             className="group flex flex-col p-6 rounded-xl border border-border bg-surface hover:border-brand-dim hover:bg-surface-2 transition-all"
           >
             <div className="flex items-start justify-between gap-2 mb-3">
-              <h2 className="font-semibold text-sm group-hover:text-brand-light transition-colors">
+              <h2 className="font-semibold text-lg group-hover:text-brand-light transition-colors">
                 {p.title}
               </h2>
               <span className={`shrink-0 text-xs font-mono px-2 py-0.5 rounded-full border ${statusStyles[p.status]}`}>
@@ -72,7 +72,7 @@ export default function PortfolioPage() {
               </span>
             </div>
 
-            <p className="text-xs text-muted leading-relaxed flex-1 mb-4">{p.desc}</p>
+            <p className="text-base text-muted leading-relaxed flex-1 mb-4">{p.desc}</p>
 
             {p.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-4">

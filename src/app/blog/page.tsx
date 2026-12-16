@@ -32,8 +32,8 @@ export default function BlogPage() {
       {/* Header */}
       <div className="mb-14">
         <p className="text-xs font-mono uppercase tracking-widest text-brand mb-3">Blog</p>
-        <h1 className="text-4xl font-bold tracking-tight mb-4">Writing</h1>
-        <p className="text-muted max-w-lg leading-relaxed text-sm">
+        <h1 className="font-serif text-5xl tracking-tight mb-4">Writing</h1>
+        <p className="text-muted max-w-lg leading-relaxed text-base">
           Notes on software, systems, tools, and anything else worth writing
           down long-form.
         </p>
@@ -58,10 +58,10 @@ export default function BlogPage() {
 
             {/* Content */}
             <div className="flex-1 min-w-0">
-              <h2 className="text-sm font-semibold group-hover:text-brand-light transition-colors mb-1">
+              <h2 className="text-lg font-semibold group-hover:text-brand-light transition-colors mb-1">
                 {post.title}
               </h2>
-              <p className="text-xs text-muted leading-relaxed line-clamp-2">{post.excerpt}</p>
+              <p className="text-base text-muted leading-relaxed line-clamp-2">{post.excerpt}</p>
               {post.tags.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {post.tags.map((t) => (
