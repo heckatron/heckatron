@@ -61,18 +61,19 @@ test('trip tasks persist through component actions and stay within their trip', 
     assert.deepEqual(task, { id: task.id, title: 'Reserve permit', status: 'todo', assigneeId: 12 });
     let html = await render();
     assert.match(lane(html, 'todo'), /<h4[^>]*>Reserve permit<\/h4>/);
-    assert.match(html, /value="12" selected=""/);
-    assert.match(html, /value="todo" selected=""/);
-    await saveTripTodo(1, task.id, form({ status: 'doing', assigneeId: '11' }));
+    assert.match(lane(html, 'todo'), /rae@example.test/);
+    assert.match(html, /aria-haspopup="dialog"/);
+    await saveTripTodo(1, task.id, form({ status: 'doing' }));
     html = await render();
     assert.match(lane(html, 'doing'), /Reserve permit/);
     assert.doesNotMatch(lane(html, 'todo'), /Reserve permit/);
-    assert.match(html, /value="doing" selected=""/);
-    assert.match(html, /value="11" selected=""/);
-    await saveTripTodo(1, task.id, form({ status: 'done', assigneeId: '' }));
+    assert.match(lane(html, 'doing'), /rae@example.test/);
+    await saveTripTodo(1, task.id, form({title: 'Collect permit', status: 'doing', assigneeId: '11'}));
+    assert.match(lane(await render(), 'doing'), /Collect permit/);
+    await saveTripTodo(1, task.id, form({ title: 'Reserve permit', status: 'done', assigneeId: '' }));
     assert.deepEqual(await listTodos(db, 1, 12), [{ ...task, status: 'done', assigneeId: null }]);
     assert.match(lane(await render(), 'done'), /Reserve permit/);
-    assert.deepEqual(paths, Array(3).fill('/trips/lake'));
+    assert.deepEqual(paths, Array(4).fill('/trips/lake'));
   });
 
   await t.test('invalid input and wrong-trip attempts leave records unchanged', async () => {

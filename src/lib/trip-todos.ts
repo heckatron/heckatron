@@ -41,22 +41,28 @@ function assignee(data: FormData) {
   return Number(raw);
 }
 
-export async function insertTodo(db: Pool, tripId: number, actor: number, data: FormData) {
+function taskTitle(data: FormData) {
   const title = data.get("title");
   if (typeof title !== "string" || !title.trim() || title.trim().length > todoTitleLimit) {
     throw new Error(`Enter a task title of 1–${todoTitleLimit} characters.`);
   }
+  return title.trim();
+}
+
+export async function insertTodo(db: Pool, tripId: number, actor: number, data: FormData) {
+  const title = taskTitle(data);
   const { rowCount } = await db.query(`INSERT INTO "TripTodo" ("tripId", title, "assigneeId")
     SELECT m."tripId", $3, $4 FROM "TripMember" m WHERE m."tripId" = $1 AND m."userId" = $2`,
-    [tripId, actor, title.trim(), assignee(data)]);
+    [tripId, actor, title, assignee(data)]);
   if (!rowCount) throw new Error("Trip membership required.");
 }
 
 export async function updateTodo(db: Pool, tripId: number, actor: number, todoId: number, data: FormData) {
   const status = data.get("status");
   if (!todoStatuses.some(value => value === status)) throw new Error("Choose a valid task status.");
-  const { rowCount } = await db.query(`UPDATE "TripTodo" t SET status = $4, "assigneeId" = $5
+  const { rowCount } = await db.query(`UPDATE "TripTodo" t SET status = $4,
+    "assigneeId" = CASE WHEN $6::boolean THEN $5::int ELSE t."assigneeId" END, title = COALESCE($7, t.title)
     FROM "TripMember" m WHERE t."tripId" = $1 AND t.id = $3 AND m."tripId" = t."tripId" AND m."userId" = $2`,
-    [tripId, actor, todoId, status, assignee(data)]);
+    [tripId, actor, todoId, status, assignee(data), data.has("assigneeId"), data.has("title") ? taskTitle(data) : null]);
   if (!rowCount) throw new Error("Task not available in this trip.");
 }
